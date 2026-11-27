@@ -1,4 +1,4 @@
-name: Build VIctory Windows
+name: Build VIctory Windows Release
 
 on:
   workflow_dispatch:
