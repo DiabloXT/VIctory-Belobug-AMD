@@ -1,0 +1,36 @@
+name: Build VIctory Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+
+      - name: Build release executable
+        run: cargo build --locked --release -p victory
+
+      - name: Prepare package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force package\target\release
+          Copy-Item target\release\victory.exe package\target\release\
+          Copy-Item victory.example.toml package\
+          Copy-Item scripts package\ -Recurse
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: VIctory-Windows
+          path: package/
+          retention-days: 14
